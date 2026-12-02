@@ -256,6 +256,32 @@ transforms.copyKey.type=io.aiven.kafka.connect.transforms.KeyToValue
 transforms.copyKey.key.fields=*
 ```
 
+### `FilterJsonFields`
+
+This transformation keeps only the configured keys of a JSON object stored in a string field, for example a JSON column captured by a CDC source connector. The field stays a string, so the record schema does not change.
+
+Exists in two variants:
+- `io.aiven.kafka.connect.transforms.FilterJsonFields$Key` - works on keys;
+- `io.aiven.kafka.connect.transforms.FilterJsonFields$Value` - works on values.
+
+The transformation defines the following configurations:
+- `field.name` - The string field that holds the JSON object. With `field.syntax.version=V2` a dot-separated path navigates into nested structures (e.g. `after.state`); a field name that itself contains a dot can be wrapped in backticks (e.g. `` `a.b` ``), as in Kafka Connect's own transformations.
+- `include` - A non-empty, comma-separated list of the JSON keys to keep. A dot-separated path keeps a nested key (e.g. `a.b`); a key that itself contains a dot can be wrapped in backticks.
+- `on.invalid.json` - What to do when the field does not hold valid JSON, including a JSON value followed by other content: `pass` (default) leaves the record unchanged, `fail` throws an exception.
+- `field.syntax.version` - The field path syntax version for `field.name`, `V1` (default, root-level fields only) or `V2` (nested paths).
+
+The transformation uses the Jackson library provided by the Kafka Connect worker.
+
+Here is an example that turns `{"after": {"state": "{\"a\": 1, \"b\": {\"c\": 2, \"d\": 3}, \"e\": 4}"}}` into `{"after": {"state": "{\"a\":1,\"b\":{\"c\":2}}"}}`:
+
+```properties
+transforms=filterJsonFields
+transforms.filterJsonFields.type=io.aiven.kafka.connect.transforms.FilterJsonFields$Value
+transforms.filterJsonFields.field.name=after.state
+transforms.filterJsonFields.field.syntax.version=V2
+transforms.filterJsonFields.include=a,b.c
+```
+
 ## Predicates
 
 Kafka Connect allows a transformation to be applied conditionally by attaching a [predicate](https://kafka.apache.org/43/kafka-connect/user-guide/#predicates). This collection provides the following predicates.
