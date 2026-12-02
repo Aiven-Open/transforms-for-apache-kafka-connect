@@ -47,7 +47,7 @@ ext {
     junit5Version = "5.12.2"
     kafkaVersion = "3.8.1"
     log4jVersion = "2.26.1"
-    testcontainersVersion = "1.21.3"
+    testcontainersVersion = "1.21.4"
 }
 
 distributions {
@@ -97,6 +97,8 @@ dependencies {
     compileOnly "org.apache.kafka:connect-api:$kafkaVersion"
     compileOnly "org.apache.kafka:connect-transforms:$kafkaVersion"
     compileOnly "io.debezium:debezium-api:$debeziumVersion"
+    // Provided at runtime by the Kafka Connect worker (connect-json depends on it).
+    compileOnly "com.fasterxml.jackson.core:jackson-databind:$jacksonVersion"
 
     implementation "org.slf4j:slf4j-api:1.7.36"
 
@@ -105,6 +107,7 @@ dependencies {
     testImplementation "org.apache.kafka:connect-transforms:$kafkaVersion"
     testImplementation "org.testcontainers:junit-jupiter:$testcontainersVersion"
     testImplementation "io.debezium:debezium-api:$debeziumVersion"
+    testImplementation "com.fasterxml.jackson.core:jackson-databind:$jacksonVersion"
     testImplementation "org.assertj:assertj-core:3.27.3"
 
     testRuntimeOnly "org.apache.logging.log4j:log4j-slf4j-impl:$log4jVersion"
