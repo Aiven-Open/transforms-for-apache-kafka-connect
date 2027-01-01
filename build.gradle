@@ -31,7 +31,7 @@ plugins {
     id 'idea'
 
     // https://ajoberstar.org/grgit/grgit-gradle.html
-    id 'org.ajoberstar.grgit' version '5.3.3'
+    id 'org.ajoberstar.grgit' version '5.3.4'
 }
 
 repositories {
